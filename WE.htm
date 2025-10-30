@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Efficiency Educator: Agentic AI Grading Assistant</title>
+    <style>
+        /* --- CSS STYLES (Green Theme, Flexbox, Grid) --- */
+        :root {
+            --primary-green: #388E3C; 
+            --light-green: #C8E6C9;  
+            --text-color: #212121;   
+            --white-bg: #FFFFFF;     
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            --hover-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--light-green);
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+
+        header {
+            background-color: var(--primary-green);
+            color: var(--white-bg);
+            padding: 20px 40px;
+            text-align: center;
+            box-shadow: var(--shadow);
+        }
+
+        h1 {
+            margin: 0;
+            font-weight: 300;
+        }
+
+        /* Main Container using Flexbox */
+        .container {
+            display: flex;
+            max-width: 1400px;
+            margin: 30px auto;
+            padding: 0 20px;
+            gap: 30px;
+        }
+
+        /* Assignment Input Panel (Left) */
+        .input-panel {
+            flex: 1; 
+            background-color: var(--white-bg);
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: var(--primary-green);
+        }
+
+        textarea, input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 20px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+            resize: vertical;
+            font-size: 14px;
+        }
+        
+        /* The main action button */
+        #generateBtn {
+            background-color: var(--primary-green);
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s ease, transform 0.1s ease;
+            width: 100%;
+        }
+
+        #generateBtn:hover {
+            background-color: #2E7D32; 
+            box-shadow: var(--hover-shadow);
+        }
+
+        #generateBtn:active {
+            transform: scale(0.99);
+        }
+
+        /* Feedback Display Panel (Right) - Using Grid */
+        .feedback-panel {
+            flex: 2; 
+            padding: 30px;
+            background-color: var(--white-bg);
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+        }
+
+        .feedback-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        /* Individual Feedback Card */
+        .feedback-card {
+            background-color: var(--white-bg);
+            border: 1px solid var(--light-green);
+            border-radius: 6px;
+            padding: 20px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+        }
+
+        .feedback-card:hover {
+            transform: translateY(-5px); 
+            box-shadow: var(--hover-shadow);
+            border-color: var(--primary-green);
+        }
+
+        .card-title {
+            color: var(--primary-green);
+            font-size: 1.2em;
+            margin-top: 0;
+            border-bottom: 2px solid var(--light-green);
+            padding-bottom: 5px;
+            margin-bottom: 10px;
+        }
+
+        .card-grade {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: #FFB300; 
+            margin: 10px 0;
+        }
+
+        .loading-spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid var(--primary-green);
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+            display: none; 
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 1000px) {
+            .container {
+                flex-direction: column;
+                margin: 20px;
+                padding: 0;
+            }
+            .input-panel, .feedback-panel {
+                flex: none;
+                width: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>🌱 Efficiency Educator: AI Grading Assistant</h1>
+    </header>
+
+    <div class="container">
+        <div class="input-panel">
+            <h2>Assignment Details</h2>
+            <label for="assignmentName">Assignment Name:</label>
+            <input type="text" id="assignmentName" placeholder="e.g., Data Structures Midterm" value="Essay on LLM Ethics">
+
+            <label for="rubric">Grading Rubric / Prompt:</label>
+            <textarea id="rubric" rows="6" placeholder="Define three core ethical issues of LLMs and suggest mitigation strategies for each. (Max 100 points)">Define three core ethical issues of LLMs and suggest mitigation strategies for each. (Max 100 points)</textarea>
+
+            <h2>Student Submission</h2>
+            <label for="submission">Student's Work (Paste Text/Code):</label>
+            <textarea id="submission" rows="10" placeholder="Paste student submission text here...">Ethical issues: Bias, Misinformation, and Job Displacement. Mitigation: For Bias, use diverse training data. For Misinformation, implement fact-checking layers. For Job Displacement, focus on upskilling programs. This submission covers all points but is a bit brief and lacks detail on implementation.</textarea>
+
+            <button id="generateBtn">✨ Generate Personalized Feedback</button>
+            <div id="loading" class="loading-spinner"></div>
+        </div>
+
+        <div class="feedback-panel">
+            <h2>AI-Generated Feedback Drafts</h2>
+            <div id="feedbackResults" class="feedback-grid">
+                <p style="text-align: center; color: #757575;">Click 'Generate Personalized Feedback' to start grading.</p>
+            </div>
+            <p style="color:red; font-size: 0.8em; margin-top: 15px;">**WARNING:** API key is exposed. Use a server for production.</p>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('generateBtn').addEventListener('click', async () => {
+            const assignmentName = document.getElementById('assignmentName').value;
+            const rubric = document.getElementById('rubric').value;
+            const submission = document.getElementById('submission').value;
+            const feedbackResults = document.getElementById('feedbackResults');
+            const loadingSpinner = document.getElementById('loading');
+            
+            if (!rubric || !submission) {
+                alert('Please provide the Grading Rubric and Student Submission.');
+                return;
+            }
+
+            loadingSpinner.style.display = 'block';
+            feedbackResults.innerHTML = '';
+            
+            // --- GEMINI 2.5 PRO INTEGRATION ---
+            const API_KEY = 'AIzaSyCna0ATJwFqlzklMihEhM-XRqhcLQoMXZs'; 
+            const GEMINI_MODEL = 'gemini-2.5-pro'; // <-- MODEL NAME CHANGED TO 2.5 PRO
+            const API_ENDPOINT = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${API_KEY}`;
+            
+            // System instruction emphasizes strict JSON output.
+            const systemPrompt = `You are an expert educational assistant, specializing in providing constructive feedback and provisional grades based on a rubric and student submission. Your output MUST be a single, valid JSON object, and ONLY the JSON object, adhering strictly to the specified schema. Do not include any surrounding text or markdown, just the JSON.`;
+
+            const userPrompt = `
+                System Instruction: ${systemPrompt}
+                ---
+                Assignment Name: "${assignmentName}"
+                Grading Rubric / Prompt: "${rubric}"
+                ---
+                Student Submission: "${submission}"
+                ---
+                Analyze the submission against the rubric. Provide a clear provisional grade, detailed strengths, and actionable improvements.
+                
+                Generate the feedback in the following JSON format:
+                {
+                    "studentName": "AI Draft",
+                    "grade": "X/100",
+                    "strengths": "Detailed summary of what the student did well, referencing specific rubric points they met. Focus on concrete examples.",
+                    "improvements": "Specific, actionable suggestions for improvement, referencing what was missing or incomplete according to the rubric. Suggest how they could enhance their response.",
+                    "confidence": "Low/Medium/High"
+                }
+            `;
+            
+            console.log('--- Attempting API Call to Gemini 2.5 Pro ---');
+            
+            try {
+                // FIXED: Using the corrected payload structure (without the problematic 'config' field).
+                const requestBody = {
+                    contents: [{ role: 'user', parts: [{ text: userPrompt }] }]
+                };
+
+                const response = await fetch(API_ENDPOINT, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(requestBody),
+                });
+                
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    console.error('API HTTP Error:', response.status, errorData);
+                    throw new Error(`API HTTP Error: ${response.status} - ${errorData.error?.message || 'Unknown API error'}`);
+                }
+
+                const data = await response.json();
+                console.log('Raw API Response Data:', data); 
+
+                let jsonResponseText = data.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+
+                if (!jsonResponseText) {
+                    console.error('API response did not contain expected text part:', data);
+                    throw new Error("API response did not contain a valid text content for feedback.");
+                }
+
+                // Robust JSON parsing: clean up markdown block if present
+                jsonResponseText = jsonResponseText.replace(/^```(json)?\s*|s*```$/g, '').trim();
+                
+                console.log('Cleaned JSON String:', jsonResponseText);
+
+                // Parse the JSON object
+                const feedbackObject = JSON.parse(jsonResponseText);
+                
+                renderFeedbackCard(feedbackObject);
+
+            } catch (error) {
+                console.error('Error in feedback generation process:', error);
+                feedbackResults.innerHTML = `<p style="color: red; font-weight: bold;">
+                    Failed to generate feedback.
+                    <br>Error: ${error.message || 'An unknown error occurred.'}
+                    <br>Please check your browser console for details.
+                </p>`;
+            } finally {
+                loadingSpinner.style.display = 'none';
+            }
+        });
+
+        // Function to dynamically create and insert the feedback card
+        function renderFeedbackCard(feedback) {
+            const feedbackResults = document.getElementById('feedbackResults');
+            
+            const card = document.createElement('div');
+            card.className = 'feedback-card';
+            
+            card.innerHTML = `
+                <h3 class="card-title">Draft for ${feedback.studentName || 'New Draft'}</h3>
+                <p class="card-grade">Grade: ${feedback.grade || 'N/A'}</p>
+                <p><strong>Strengths:</strong> ${feedback.strengths || 'No strengths provided.'}</p>
+                <p><strong>Improvement:</strong> ${feedback.improvements || 'No improvements provided.'}</p>
+                <p style="font-size: 0.9em; color: #757575;">AI Confidence: ${feedback.confidence || 'N/A'}</p>
+                <button style="background: var(--primary-green); color: white; border: none; padding: 8px; border-radius: 4px; cursor: pointer; margin-top: 10px;">Review & Edit Draft</button>
+            `;
+            
+            feedbackResults.prepend(card); 
+        }
+
+    </script>
+</body>
+</html>
